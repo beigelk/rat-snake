@@ -13,6 +13,7 @@
 # IMPORTS
 # ==============================================================================
 import os
+import re
 import sys
 
 from snakemake.utils import min_version, validate
@@ -39,6 +40,7 @@ os.environ["PYTHONPATH"] = os.pathsep.join(
 
 from snake_core.logging import log_message
 from snake_core.paths import ProjectPaths
+from snake_core.slurm_names import name_slurm_jobs
 from snake_core.software import module_env, tool_envmodules
 from snake_core.targets import collect_targets
 
@@ -56,6 +58,10 @@ validate(config, os.path.join(REPO_DIR, "config", "config.schema.yaml"))
 P = ProjectPaths(config)
 OUTPUT_DIR = P.output_dir
 PROJECT = P.project
+
+# Slurm jobs are named <rule>.<wildcards>.rat-snake_<project>, e.g.
+# cellranger_multi.d1.25_13_1205.rat-snake_myproject_v1 (no effect elsewhere)
+name_slurm_jobs(re.sub(r"[^A-Za-z0-9_-]", "_", f"rat-snake_{PROJECT}")[:50], log_message)
 
 MODALITIES = list(config["modalities"])
 

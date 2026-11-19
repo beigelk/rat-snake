@@ -77,18 +77,21 @@ bash rat-snake.sh -c config/my_project.yaml -r jobs       # this project's Slurm
 
 ### Slurm job names
 
-The Slurm executor gives every job of a run the same name and uses that name
-to track the jobs, so the name cannot differ per rule or sample. With
-`-e slurm` the name starts with the pipeline and project
-(`rat-snake_<name>_<version>_<run id>`), and the rule and wildcards (dataset,
-sample, population) go in the job's comment, e.g.
-`rule_cellranger_multi_wildcards_d1_25_13_1205`. `-r jobs` lists the
-project's queued and running jobs with that comment as a "RULE" column. With
-plain `squeue`, add the comment column (`%k`):
+With `-e slurm` each job is named `<rule>.<wildcards>.rat-snake_<project>`,
+so per-sample jobs (Cell Ranger and preprocessing) show their dataset and
+sample, e.g. `cellranger_multi.d1.25_13_1205.rat-snake_myproject_v1`, and
+jobs after merging show the rule (and population, where there is one).
+`-r jobs` lists the project's queued and running jobs without the project
+suffix. With plain `squeue`, widen the name column:
 
 ```bash
-squeue --me --format "%.10i %.9T %.10M %.40j %k"
+squeue --me --format "%.10i %.9T %.10M %.70j"
 ```
+
+The Slurm executor normally gives every job the same name and tracks jobs
+by it; the Snakefile changes that (`core/python/snake_core/slurm_names.py`)
+so jobs are tracked by user and job ID instead. If a newer executor version
+is laid out differently, a start-up warning says so and jobs keep its names.
 
 Each job's Slurm log is under `.snakemake/slurm_logs/rule_<rule>/<wildcards>/<jobid>.log`.
 
