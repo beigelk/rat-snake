@@ -22,7 +22,8 @@ software:
   registry: ghcr.io/beigelk      # images for mode: container
   envmodules:
     cellranger: [CellRanger/9.0.1]
-  r_library: null                # extra R library put first on .libPaths()
+  r_library: null                # leave null: R uses only the conda env/image packages. A library here goes first
+                                 # on .libPaths() and must be built for the env R (4.4; DoubletFinder env 4.5)
 
 r_options:
   future_globals_gb: 200
