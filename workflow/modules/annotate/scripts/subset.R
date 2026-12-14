@@ -13,6 +13,11 @@
 #   annotate.subset_wnn (k_nn 10, prune_snn 1/30, 15 RNA and 15 ADT dims, as
 #   before) or the population's own wnn block.
 #
+# Methods:
+#   The population was taken from its parent's clusters at the base resolution
+#   in the settings, and the WNN graph and UMAP were recomputed on the Harmony
+#   embeddings with the WNN settings below.
+#
 # Inputs:   seurat_obj (parent's object), cluster_results (parent's clusters)
 # Outputs:  seurat_sub_obj (qs2)
 ###############################################################################

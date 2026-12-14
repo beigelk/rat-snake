@@ -15,6 +15,12 @@
 #   Clonotypes: scRepertoire::combineExpression() adds CTgene, CTnt, CTaa,
 #   CTstrict, clonalProportion/clonalFrequency and cloneSize to each cell.
 #
+# Methods:
+#   Sample metadata were read from each dataset's spreadsheet, sample names
+#   were matched to the samples by Jaro-Winkler distance, and the columns were
+#   added to every cell. With TCR data, scRepertoire clonotypes and clone
+#   sizes were added to each cell (combineExpression).
+#
 # Inputs:   seurat_obj (integrated), clones (combineTCR output per sample)
 # Outputs:  metadata_obj (qs2 data frame, rows = cells), tsv (same table),
 #           matches (TSV: how sample names were matched to the spreadsheets)

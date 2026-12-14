@@ -280,3 +280,13 @@ report:
   top_markers: 5
   threshold_set: default
   resolutions: {}                # e.g. {main: [0.07], epithelial: [0.4, 1]}; default all
+
+# -- EXPORT ---------------------------------------------------------------------
+# A standalone script per job (reproduce/: .R for R jobs, .py for Python jobs)
+# and one methods-style report per rule (reports/rules/)
+export:
+  r_scripts: true
+  reports: true
+  report_max_rows: 15
+  report_max_figures: 12
+  report_max_tables: 8

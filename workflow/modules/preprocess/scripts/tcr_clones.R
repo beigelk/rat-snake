@@ -11,6 +11,11 @@
 #   so the annotate module's metadata rule can add the clonotypes to every
 #   cell with combineExpression().
 #
+# Methods:
+#   TCR contig annotations from Cell Ranger multi were combined into
+#   clonotypes with scRepertoire (combineTCR), with the filters in the
+#   settings.
+#
 # Inputs:   snakemake@params$contigs   filtered_contig_annotations.csv
 # Outputs:  clones      qs2: combineTCR() output (a list with one data frame)
 #           table       TSV of the same data frame
@@ -58,7 +63,8 @@ p <- ggplot(sizes, aes(x = cells)) +
   labs(title = sprintf("%s: cells per clonotype (%s)", sample_name, clone_col),
        x = "Cells in clonotype", y = "Clonotypes (log10)") +
   theme_bw()
-plot_pdf_and_png(p, tools::file_path_sans_ext(smk@output$figure), width = 7, height = 5)
+plot_pdf_and_png(p, tools::file_path_sans_ext(smk@output$figure), width = 7, height = 5,
+                 caption = sprintf("Number of cells per clonotype (%s) in %s; y axis on a log10 scale.", clone_col, sample_name))
 
 write_tsv(
   tibble(sample = sample_name, tcr_cells = nrow(clones), clonotypes = nrow(sizes),

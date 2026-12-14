@@ -7,6 +7,10 @@
 #   merged with merge.data = TRUE; cell names get the sample as a prefix
 #   ("{sample}_{barcode}"), which is also how scRepertoire names cells.
 #
+# Methods:
+#   The Seurat objects of all samples were merged into one object, with the
+#   sample name added to each cell barcode.
+#
 # Inputs:   snakemake@input$seurat_objects  one qs2 per sample
 # Outputs:  snakemake@output$merged_seurat  qs2
 ###############################################################################

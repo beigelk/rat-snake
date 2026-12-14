@@ -19,7 +19,8 @@ import re
 import sys
 from collections import defaultdict
 
-from snake_core.logging import log_message, redirect_to_log
+from snake_core.job import start_job
+from snake_core.logging import log_message
 
 
 def scan(dirs, filetype, modality):
@@ -76,7 +77,7 @@ def write_samplesheet(path, data, full_names, sample_dirs):
 
 def main(smk):
     """Snakemake entry point."""
-    redirect_to_log(smk.log[0])
+    start_job(smk)
     ds = smk.config["datasets"][smk.wildcards.dataset]
     dirs = list(ds["input_dirs"].values())
     data, full_names, sample_dirs = scan(dirs, ds.get("filetype", "fastq.gz"), smk.wildcards.modality.upper())

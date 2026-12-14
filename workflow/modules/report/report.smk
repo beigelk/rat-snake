@@ -105,3 +105,25 @@ rule build_report:
         REPORT_ENV.container
     script:
         os.path.join(REPORT_SCRIPTS, "build_report.py")
+
+
+rule rule_reports:
+    """Write one methods-style report per rule (HTML, Word, Notion Word) from the R and Python jobs' records, after every other output."""
+    input:
+        lambda wc: [f for f in output_files if not f.startswith(P.report("rules"))],
+    output:
+        directory(P.report("rules")),
+    params:
+        root=os.path.dirname(os.path.normpath(P.report(""))),
+        project=f"{config['project']['name']} {config['project'].get('version', '')}".strip(),
+        formats=REPORT_CFG["formats"],
+        docstrings={r.name: (r.docstring or "") for r in workflow.rules},
+        limits=config["export"],
+    log:
+        P.log("report", "rule_reports"),
+    conda:
+        REPORT_ENV.conda
+    container:
+        REPORT_ENV.container
+    script:
+        os.path.join(REPORT_SCRIPTS, "rule_reports.py")

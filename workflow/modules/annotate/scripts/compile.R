@@ -11,6 +11,11 @@
 #   but was never added; its columns are now added to the population's cells.
 #   New: a table of cells per cluster at every resolution, for the report.
 #
+# Methods:
+#   The clusters at every resolution and the cell metadata were added to the
+#   population's object, and the number of cells per cluster was counted at
+#   every resolution.
+#
 # Inputs:   target_obj (population object), cluster_results (one TSV per
 #           resolution), metadata_obj (cell metadata table)
 # Outputs:  compiled_obj (qs2), cluster_sizes (TSV: column, cluster, cells)

@@ -17,6 +17,11 @@
 #   (now visualization.reduction). A marker set with no features gets a
 #   placeholder figure.
 #
+# Methods:
+#   For each marker set and resolution, feature UMAPs, stacked violin plots by
+#   cluster and a combined figure with a labelled cluster UMAP were drawn
+#   (scplotter).
+#
 # Inputs:   seurat_obj (compiled population object), features_file (filtered
 #           marker table or gene list)
 # Outputs:  png (ComboPlot; FeatureDim and StackViolin are written next to it)
@@ -83,6 +88,7 @@ fd <- feature_dim(3, FALSE) +
   labs(title = subtitle) +
   theme(plot.title = element_text(size = 24), strip.text.x = element_text(size = 18))
 plot_pdf_and_png(fd, paste0(out_base, "__FeatureDim"), width = 15,
+                 caption = paste0("Expression of the top markers on the UMAP (", subtitle, ")."),
                  height = max(4, 18 * n_markers / 10), png_only = TRUE)
 
 # -- STACKED VIOLINS ------------------------------------------------------------
@@ -109,6 +115,7 @@ sv <- FeatureStatPlot(
   ) +
   NoLegend()
 plot_pdf_and_png(sv, paste0(out_base, "__StackViolin"), width = 3.5 + (n_clust / 2),
+                 caption = paste0("Stacked violin plots of the top markers by cluster (", subtitle, ")."),
                  height = max(4, 14 * n_markers / 10), png_only = TRUE)
 
 # -- COMBO PLOT -----------------------------------------------------------------
@@ -188,5 +195,6 @@ combo <- (p1 | p2) / plot_spacer() / p3 +
       plot.subtitle = element_text(size = 20, hjust = 0.5)
     )
   )
-plot_pdf_and_png(combo, paste0(out_base, "__ComboPlot"), width = w, height = h, png_only = TRUE)
+plot_pdf_and_png(combo, paste0(out_base, "__ComboPlot"), width = w, height = h, png_only = TRUE,
+                 caption = paste0("Clusters and their top markers on the UMAP (", subtitle, ")."))
 log_message("Marker plots written", "DONE")

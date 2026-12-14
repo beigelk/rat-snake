@@ -64,3 +64,26 @@ def test_plots_and_report():
                                        "synthetic_v0__main__RNA_res.0.1__type0__DotPlot.png"))
     for f in ("report.html", "report.docx", "report_notion.docx"):
         assert os.path.getsize(os.path.join(OUT, "reports", f)) > 10_000
+
+
+def test_reproduce_scripts():
+    import glob
+
+    jobs = glob.glob(os.path.join(OUT, "reproduce", "*", "*.R"))
+    if not jobs:
+        pytest.skip("export.r_scripts off")
+    f = sorted(glob.glob(os.path.join(OUT, "reproduce", "annotate", "cluster__*.R")))[0]
+    text = open(f, encoding="utf-8").read()
+    assert 'snakemake <- new("Snakemake"' in text and 'file.path(RERUN, "results/annotate/' in text
+    assert os.path.exists(os.path.join(OUT, "reproduce", "core", "R", "snake_init.R"))
+
+
+def test_rule_reports():
+    index = os.path.join(OUT, "reports", "rules", "index.html")
+    if not os.path.exists(index):
+        pytest.skip("no rule reports")
+    rep = os.path.join(OUT, "reports", "rules", "preprocess", "construct", "construct")
+    for ext in (".html", ".docx", "_notion.docx"):
+        assert os.path.exists(rep + ext)
+    text = open(rep + ".html", encoding="utf-8").read()
+    assert "Methods" in text and "Figure 1. UMAP of the SCTransform-normalised cells" in text

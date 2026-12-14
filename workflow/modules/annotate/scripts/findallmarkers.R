@@ -8,6 +8,11 @@
 #   Fix: when no markers are found the table still has its header (the
 #   filter step and the plots read it), instead of an empty file.
 #
+# Methods:
+#   Positive markers of every cluster were found with Seurat FindAllMarkers on
+#   the assay in the settings, comparing each cluster with all other cells.
+#   P-values were adjusted with the Bonferroni method.
+#
 # Inputs:   seurat_obj (compiled population object)
 # Outputs:  raw_tsv (and an .xlsx copy next to it)
 ###############################################################################

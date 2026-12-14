@@ -11,6 +11,13 @@
 #   New: the estimated contamination fraction is written to a one-row table
 #   for the report.
 #
+# Methods:
+#   The filtered gene expression matrix was processed with SCTransform, PCA,
+#   UMAP and clustering (Seurat), and ambient RNA was removed with SoupX
+#   (autoEstCont, adjustCounts) using those clusters. The corrected counts
+#   were processed again the same way, and a Seurat object was built with the
+#   corrected RNA counts and the raw ADT counts.
+#
 # Inputs:   snakemake@params$filtered_matrix, $raw_matrix (Cell Ranger multi)
 # Outputs:  snakemake@output$soupx_object  qs2 Seurat object
 #           snakemake@output$soupx_figure  PDF, UMAP before and after

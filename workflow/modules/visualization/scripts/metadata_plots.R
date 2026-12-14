@@ -11,6 +11,10 @@
 #   Fix: the script saved its metadata table as qs2 and then overwrote the
 #   same file with saveRDS.
 #
+# Methods:
+#   UMAPs coloured by sample metadata and QC feature plots of the integrated
+#   object were drawn (scplotter), as listed in the settings.
+#
 # Inputs:   seurat_obj (integrated), metadata_obj (cell metadata table)
 # Outputs:  figures (folder), index (TSV: plot, file) for the report
 ###############################################################################
@@ -96,6 +100,9 @@ plot_umap <- function(
     plot_pdf_and_png(
         p,
         paste0(filename_base, "UMAP__", suffix),
+        caption = paste0("UMAP coloured by ", group_var,
+                         if (!is.null(split_var) && group_var != split_var) paste0(", one panel per ", split_var) else "",
+                         if (!is.null(subset_var)) paste0("; cells with ", subset_var, " = ", subset_val) else "", "."),
         width  = width,
         height = height
     )
@@ -154,6 +161,8 @@ plot_feature_stat <- function(
         plot_pdf_and_png(
             p,
             paste0(filename_base, prefix, "__", suffix),
+            caption = paste0("Distribution of ", feature, " by ", group_var, " (", plot_type, " plot)",
+                             if (!is.null(subset_var)) paste0("; cells with ", subset_var, " = ", subset_val) else "", "."),
             width  = width,
             height = height
         )

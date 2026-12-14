@@ -11,7 +11,8 @@ import csv
 import os
 import re
 
-from snake_core.logging import log_message, redirect_to_log
+from snake_core.job import start_job
+from snake_core.logging import log_message
 
 # Cell Ranger multi feature type of each modality
 FEATURE_TYPES = {"gex": "Gene Expression", "csp": "Antibody Capture", "vdj": "VDJ-T"}
@@ -61,7 +62,7 @@ def config_lines(cr, libraries, modalities):
 
 def main(smk):
     """Snakemake entry point."""
-    redirect_to_log(smk.log[0])
+    start_job(smk)
     modalities = smk.params.modalities
     libs = smk.params.libraries
     libraries = []

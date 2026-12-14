@@ -14,6 +14,14 @@
 #   New: preprocess.construct.adt.normalization (CLR or dsb), npcs and
 #   cluster_resolution options, and a summary table of cells kept per step.
 #
+# Methods:
+#   Cells were filtered on the number of detected genes and the percentage of
+#   mitochondrial reads, doublets were removed, and dsb values were added to
+#   the ADT data layer. Cells were then filtered on isotype counts and ADT
+#   counts, ADTs were normalised (CLR or dsb, as in the settings), scaled and
+#   reduced by PCA, and RNA was normalised with SCTransform. QC plots were
+#   drawn before and after filtering.
+#
 # Inputs:   soupx_object, doublet_id_file, adt_dsb_object
 # Outputs:  seurat_object (qs2), rna_filt_cutoffs, rna_sig_pcs, QC plots
 #           before (prefilt) and after (postfilt), summary (TSV)
@@ -233,17 +241,21 @@ plotting_qc = function(
       width = 8, height = 8, res = 300, units = "in")
   print(umap_clust)
   dev.off()
+  stage <- if (grepl("postfilt", umap.plot, ignore.case = TRUE)) "after" else "before"
+  record_figure(umap.plot, sprintf("UMAP of the SCTransform-normalised cells %s filtering, coloured by cluster.", stage))
 
   png(file = paste0(vln.plot),
       width = 12, height = 8, res = 300, units = "in")
   print(vln_rna)
   dev.off()
-  
+  record_figure(vln.plot, sprintf("Genes detected, UMI counts and percentage of mitochondrial reads per cell %s filtering (cut-offs in the subtitle).", stage))
+
   png(file = paste0(scat.plot),
       width = 8, height = 8, res = 300, units = "in")
   print(feat_scat)
   dev.off()
-  
+  record_figure(scat.plot, sprintf("UMI counts against genes detected and against percentage of mitochondrial reads per cell, %s filtering.", stage))
+
 }
 
 #' Put the dsb-normalised ADT values in the ADT assay's data layer

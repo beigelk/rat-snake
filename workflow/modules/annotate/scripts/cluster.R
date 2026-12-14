@@ -8,6 +8,10 @@
 #   (wsnn_harmony). Only the table of clusters is saved; the compile rule
 #   gathers every resolution into the population's object.
 #
+# Methods:
+#   Cells of the population were clustered with the Louvain algorithm (Seurat
+#   FindClusters) on the WNN graph at the resolution in the settings.
+#
 # Inputs:   snakemake@input$seurat_obj   object the population is clustered on
 # Params:   pop_name, graph_name, resolution (as written in file and column names)
 # Outputs:  snakemake@output$results_tsv  cell_barcode + cluster__{pop}__{graph}_res.{res}

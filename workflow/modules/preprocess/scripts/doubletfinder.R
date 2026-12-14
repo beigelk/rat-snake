@@ -12,6 +12,14 @@
 #   the mitochondrial pattern comes from preprocess.mt_pattern.
 #   New: a one-row summary table for the report.
 #
+# Methods:
+#   Cells were pre-filtered on the number of detected genes and the percentage
+#   of mitochondrial reads (thresholds in the settings; an automatic upper
+#   gene limit is the median plus 3 MAD). DoubletFinder was run with the pK of
+#   highest BCmetric and the expected doublet rate for the number of recovered
+#   cells (10x table), with and without the homotypic adjustment; a cell
+#   called a doublet by either run was marked as a doublet.
+#
 # Inputs:   snakemake@input$soupx_object
 # Outputs:  doublet_id_file (barcodes), doublet_pkplot_pdf, doublet_qc_png,
 #           summary (TSV: sample, cells_tested, doublets, doublet_rate_expected, pK)
@@ -107,6 +115,7 @@ plot_doublets <- function(seurat.obj, png.file) {
                  cols = vln.pal, pt.size = 0.1)
   print(plot_grid(umap, vln, rel_widths = c(2.5, 1)))
   dev.off()
+  record_figure(png.file, sprintf("Doublet calls (DoubletFinder): UMAP coloured by call and genes detected per cell by call (%d doublets).", n_doublets))
 }
 
 

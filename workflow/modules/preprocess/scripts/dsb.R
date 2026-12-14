@@ -10,6 +10,12 @@
 #   then CITE clusters, UMAP and a heatmap of median dsb values per cluster.
 #   Every threshold is now an option under preprocess.dsb (same defaults).
 #
+# Methods:
+#   ADT counts were normalised and denoised with dsb (DSBNormalizeProtein)
+#   using empty droplets as background and the isotype controls, with the
+#   droplet and cell thresholds in the settings. CITE-seq clusters, a UMAP and
+#   a heatmap of median dsb values per cluster were made for inspection.
+#
 # Inputs:   snakemake@params$raw_matrix, $filtered_matrix (Cell Ranger multi)
 # Outputs:  adt_dsb (qs2 list: seurat, cells.dsb.norm, cellmd), adt_scat_png,
 #           adt_heatmap_png, summary (TSV: sample, dsb_cells, background_drops)
@@ -74,6 +80,7 @@ run_dsb <- function(raw.path, filt.path, opts, mt.pattern, scat.png, heatmap.png
         facet_wrap(~drop.class)
     )
     dev.off()
+    record_figure(scat.png, "Protein library size (log10 ADT counts) against genes detected for barcodes Cell Ranger called as cells and background droplets, which dsb uses as the ambient background.")
 
     background_drops = rownames(
         md[ md$prot.size > opts$background_prot_min &
@@ -189,6 +196,7 @@ run_dsb <- function(raw.path, filt.path, opts, mt.pattern, scat.png, heatmap.png
                         color = viridis::viridis(25, option = "B"), 
                         fontsize_row = 8, border_color = NA)
     dev.off()
+    record_figure(heatmap.png, "Median dsb-normalised value of every protein (rows) in each CITE-seq cluster (columns).")
 
     log_message(sprintf("dsb: %d cells kept, %d background drops, %d isotype controls",
                         length(qc_cells), length(background_drops), length(isotype.controls)), "INFO")

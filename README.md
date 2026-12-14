@@ -21,7 +21,7 @@ They always run in this order; each needs the one before it.
 | [integrate](workflow/modules/integrate/README.md) | Merge, Harmony on RNA and ADT, WNN and UMAP |
 | [annotate](workflow/modules/annotate/README.md) | Sample metadata and clonotypes on the cells; per population: clusters, subsets, markers, clustree |
 | [visualization](workflow/modules/visualization/README.md) | Metadata UMAPs and QC plots; dot plots and marker plots per marker set |
-| [report](workflow/modules/report/README.md) | One report of figures and tables as HTML, Word and Notion-ready Word |
+| [report](workflow/modules/report/README.md) | One report of figures and tables as HTML, Word and Notion-ready Word, plus one methods-style report per rule |
 
 `modules` in the config can stop the run early (e.g. `[setup, cellranger]`).
 
@@ -156,6 +156,27 @@ Sys.setenv(SNAKE_CORE = "core")
 snakemake <- readRDS("output/my_project_v0/debug/annotate/subset__lymphocytes.rds")
 source("workflow/modules/annotate/scripts/subset.R")   # or step through it
 ```
+
+## Sharing what was run
+
+Every R job also leaves, in the output folder:
+
+- `reproduce/<module>/<job>.R`: a standalone R script for that job. Every
+  input, output, parameter and config value is written out at the top, then
+  the rule's script follows unchanged. Change a value or the plot code and run
+  `Rscript reproduce/<module>/<job>.R` (in the module's env); it writes to
+  `rerun/` so the pipeline's results are kept. Zip `reproduce/` to share it:
+  it holds copies of the scripts and helpers it needs. `OUT` at the top of
+  each file points at the output folder; change it if the results moved.
+- `reports/rules/<module>/<rule>/<rule>.html`, `.docx` and `_notion.docx`:
+  one report per rule, written like a methods section (what the step does,
+  its settings, software versions), then per job its inputs and its figures
+  and tables with numbered legends. `reports/rules/index.html` lists them.
+  The `_notion.docx` keeps to headings, plain text, simple tables and images,
+  so it imports cleanly into Notion.
+
+`export:` in the config turns these off (`r_scripts`, `reports`) and sets
+how many rows, figures and tables a report shows.
 
 ## Software environments
 

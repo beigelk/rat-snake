@@ -284,6 +284,29 @@ properties:
     properties:
       reduction: {type: string, default: wnn.umap_harmony, description: "UMAP used by every plot"}
 
+  export:
+    type: object
+    default: {}
+    description: What every R and Python job leaves behind for sharing (snake-core export.R and record.R)
+    properties:
+      r_scripts:
+        type: boolean
+        default: true
+        description: >
+          Write reproduce/<module>/<job>.R: the job's inputs, outputs, params and
+          config as plain R values followed by its script, to re-run or tweak one
+          step without Snakemake (writes under <output>/rerun/).
+      reports:
+        type: boolean
+        default: true
+        description: >
+          Keep a record of every R job (records/<module>/<job>.json) and, with the
+          report module, write one methods-style report per rule to
+          reports/rules/<module>/<rule>/ (HTML, Word, Notion Word).
+      report_max_rows: {type: integer, default: 15, description: "Rows shown per table in the rule reports"}
+      report_max_figures: {type: integer, default: 12, description: "Figures shown per job in the rule reports"}
+      report_max_tables: {type: integer, default: 8, description: "Tables shown per job in the rule reports"}
+
   report:
     type: object
     default: {}

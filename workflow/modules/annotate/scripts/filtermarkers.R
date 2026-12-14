@@ -7,6 +7,11 @@
 #   pct.1 > pct1_threshold. Row order is FindAllMarkers' (by cluster, then
 #   p value), which is the order the "top N" marker sets take markers in.
 #
+# Methods:
+#   Markers were kept when their average log2 fold change, adjusted p-value
+#   and fraction of expressing cells in the cluster passed the thresholds in
+#   the settings.
+#
 # Inputs:   raw_tsv
 # Outputs:  filtered_tsv (and an .xlsx copy)
 ###############################################################################

@@ -12,6 +12,11 @@
 #   from the assay are logged; a marker set with none left gets a placeholder
 #   figure instead of failing the run.
 #
+# Methods:
+#   For each marker set, a dot plot (Seurat DotPlot) and a clustered dot plot
+#   (scCustomize Clustered_DotPlot) of the markers across the population's
+#   clusters were drawn.
+#
 # Inputs:   seurat_obj (compiled population object), features_file (filtered
 #           marker table or gene list)
 # Outputs:  png (DotPlot; its PDF and the DotPlotClustered_k<n> figures are
@@ -56,6 +61,7 @@ plot_marker_dotplots <- function(seu.obj, cluster.col, features, output.dir, pre
   plot_pdf_and_png(
     plot = dp,
     filename = file.path(output.dir, paste0(prefix, "__DotPlot")),
+    caption = paste0("Dot plot of the marker genes by ", cluster.col, ": dot size is the percent of expressing cells, colour is scaled average expression."),
     width = 6 + n_clusters * 1.1,
     height = 4 + n_clusters * 0.1
   )
@@ -109,6 +115,7 @@ plot_marker_dotplots <- function(seu.obj, cluster.col, features, output.dir, pre
   plot_pdf_and_png(
     plot = cdp,
     filename = file.path(output.dir, paste0(prefix, "__DotPlotClustered_k", k_val)),
+    caption = paste0("Clustered dot plot of the marker genes by ", cluster.col, ", genes split into ", k_val, " groups by k-means."),
     width = 3 + n_clusters * 1.1,
     height = 3 + n_clusters * (if (n_clusters > 10) (0.1 + 1 / n_clusters) else 0.08)
   )

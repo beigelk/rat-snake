@@ -10,6 +10,12 @@
 #   integrate.wnn (k_nn 20, prune_snn 1/15, all Harmony dimensions).
 #   Without adt_markers_file the ADT PCA uses every non-isotype ADT.
 #
+# Methods:
+#   Samples were integrated with Harmony on the RNA and ADT PCAs, using the
+#   grouping variables in the settings. A weighted nearest-neighbour (WNN)
+#   graph was built from both Harmony embeddings (FindMultiModalNeighbors),
+#   and a WNN UMAP was computed.
+#
 # Inputs:   snakemake@input$merged_seurat
 # Outputs:  snakemake@output$harmonized_seurat (graphs wknn_harmony and
 #           wsnn_harmony, reduction wnn.umap_harmony)

@@ -10,6 +10,10 @@
 #   Each metric becomes a column named "Category - Library Type - [Grouped By -]
 #   Metric Name".
 #
+# Methods:
+#   The Cell Ranger multi metrics summary of every sample was gathered into
+#   one table, one row per sample.
+#
 # Inputs:   snakemake@params$metrics  named list: sample -> metrics_summary.csv
 # Outputs:  snakemake@output$tsv      wide table (sample x metric)
 #           snakemake@output$long     long table (sample, metric, value)
