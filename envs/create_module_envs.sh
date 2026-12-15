@@ -63,7 +63,10 @@ for m in "${modules[@]}"; do
         fi
         if [[ -f "$post" ]]; then
             log "INFO" "Running ${post} in ${name}"
-            conda run -n "$name" Rscript "$post"
+            # --vanilla and no R_LIBS: your ~/.Rprofile (e.g. renv) or R library must
+            # not take over, so packages land in the env's own library
+            conda run -n "$name" env -u R_LIBS R_LIBS_USER=/nonexistent-r-user-library \
+                Rscript --vanilla "$post"
         fi
     done
 done
