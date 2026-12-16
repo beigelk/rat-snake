@@ -45,29 +45,44 @@ env_name() {
     awk '/^name:/ {print $2; exit}' "$1"
 }
 
+# build_env ENV_FILE: create or update one env and run its post-install script
+build_env() {
+    local env_file=$1 name post
+    name=$(env_name "$env_file")
+    post="${env_file%.yaml}.post.R"
+    if conda env list | awk '{print $1}' | grep -qx "$name"; then
+        if [[ "$missing_only" == true ]]; then
+            log "INFO" "${name} exists; skipping"
+            return 0
+        fi
+        log "INFO" "Updating ${name} from ${env_file}"
+        "$solver" env update -n "$name" -f "$env_file" --prune || return 1
+    else
+        log "INFO" "Creating ${name} from ${env_file}"
+        "$solver" env create -n "$name" -f "$env_file" || return 1
+    fi
+    if [[ -f "$post" ]]; then
+        log "INFO" "Running ${post} in ${name}"
+        # --vanilla and no R_LIBS: your ~/.Rprofile (e.g. renv) or R library must
+        # not take over, so packages land in the env's own library
+        conda run -n "$name" env -u R_LIBS R_LIBS_USER=/nonexistent-r-user-library \
+            Rscript --vanilla "$post" || return 1
+    fi
+}
+
+# One failing env does not stop the others; the failures are listed at the end
+failed=()
 for m in "${modules[@]}"; do
     compgen -G "workflow/modules/${m}/env*.yaml" >/dev/null || die "No env files for module '${m}'"
     for env_file in workflow/modules/"${m}"/env*.yaml; do
-        name=$(env_name "$env_file")
-        post="${env_file%.yaml}.post.R"
-        if conda env list | awk '{print $1}' | grep -qx "$name"; then
-            if [[ "$missing_only" == true ]]; then
-                log "INFO" "${name} exists; skipping"
-                continue
-            fi
-            log "INFO" "Updating ${name} from ${env_file}"
-            "$solver" env update -n "$name" -f "$env_file" --prune
-        else
-            log "INFO" "Creating ${name} from ${env_file}"
-            "$solver" env create -n "$name" -f "$env_file"
-        fi
-        if [[ -f "$post" ]]; then
-            log "INFO" "Running ${post} in ${name}"
-            # --vanilla and no R_LIBS: your ~/.Rprofile (e.g. renv) or R library must
-            # not take over, so packages land in the env's own library
-            conda run -n "$name" env -u R_LIBS R_LIBS_USER=/nonexistent-r-user-library \
-                Rscript --vanilla "$post"
+        if ! build_env "$env_file"; then
+            log "ERROR" "$(env_name "$env_file") failed (${env_file}); see the messages above"
+            failed+=("$(env_name "$env_file")")
         fi
     done
 done
+if [[ ${#failed[@]} -gt 0 ]]; then
+    die "These envs failed: ${failed[*]}. Fix the error above, then re-run for their modules
+       (an env whose post-install step failed exists but is incomplete: re-run without --missing)"
+fi
 log "PASS" "Module envs ready: ${modules[*]}"
